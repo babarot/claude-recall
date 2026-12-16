@@ -221,6 +221,19 @@ recall update --check   # only say whether a newer release is out
 
 The TUI and `recall version` say when a newer release is out (see [A new release](docs/tui.md#a-new-release)). `recall update` does not import or register the MCP server again. Running MCP servers keep the old version until their Claude Code session ends. `recall update` came in a release after 1.7.2; to get it, re-run the installer once more. A Nix install is updated with Nix, and a build from source by building it again; `recall update` says so.
 
+## Verifying a release
+
+Each asset of a release, and its checksums file, comes with a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds) made by the release workflow. Check that an asset you downloaded was built by that workflow from this repository with the [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify):
+
+```bash
+gh attestation verify claude-recall-darwin-arm64 \
+  --repo babarot/claude-recall \
+  --signer-workflow babarot/claude-recall/.github/workflows/release.yaml \
+  --source-ref refs/heads/main
+```
+
+A checksum taken from the same release only shows that the download matches that release; the attestation also shows that the asset was built by this repository's release workflow, not uploaded from somewhere else. Releases before the first one with attestations have none.
+
 ## Your archive
 
 The archive is `~/.claude/vault.db`. Sessions whose JSONL Claude Code has deleted stay in it, so it is the only copy of them: back it up, and never delete it to rebuild it.
