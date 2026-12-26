@@ -508,7 +508,6 @@ export const register: Register = on => {
       searches: searches.map(g => g.sessionId),
       columns: e.presentation.columns,
     }
-    await update($, views, v => ({ ...v, [args]: view }))
 
     const en = words('en')
     if (groups.length === 0) {
@@ -525,14 +524,16 @@ export const register: Register = on => {
           `${String(i + 1).padStart(2)}  ${shortId(r.id)}  ${r.title}  (${r.place} · ${relativeTime(r.at, now)} · ${en.hits(r.hits)})`,
       )
     const more = ordered.length > MAX_TEXT_ROWS ? [`    ${en.more(ordered.length - MAX_TEXT_ROWS)}`] : []
-    return {
-      text: [`"${query}" · ${en.sessions(groups.length)} · ${en.scope[scope]}`, '', ...lines, ...more].join('\n'),
-    }
+    const text = [`"${query}" · ${en.sessions(groups.length)} · ${en.scope[scope]}`, '', ...lines, ...more].join('\n')
+    await update($, views, v => ({ ...v, [text]: view }))
+    return { text }
   })
 
   on('ui.render', { component: 'CommandOutput', props: { command: 'recall' } }, async ($, e, next) => {
     if (e.surface !== 'terminal' || e.props.isErrored) return next(e)
-    const view = (await read($, views))[e.props.args.trim()]
+    // Found by the text the search answered, which the row has after the
+    // plugin's name: its args are empty in Claude Code 2.1.358.
+    const view = Object.entries(await read($, views)).find(([text]) => e.props.text.endsWith(text))?.[1]
     if (!view || view.total === 0) return next(e)
     const { Box, Button, Text } = $.ui.resolve(e)
     const terms = queryTerms(view.query)

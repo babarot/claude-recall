@@ -26,6 +26,7 @@ import (
 
 	"github.com/babarot/claude-recall/internal/db"
 	"github.com/babarot/claude-recall/internal/importer"
+	"github.com/babarot/claude-recall/internal/theme"
 )
 
 func main() {
@@ -38,6 +39,7 @@ func main() {
 	langName := flag.String("lang", "en", "language of the conversations: en or ja")
 	claudeVersion := flag.String("claude-version", "", "version of the real claude the demo starts (default: claude --version)")
 	apiAddr := flag.String("api", "127.0.0.1:47123", "address of demo/fakeapi, which the real claude is pointed at")
+	light := flag.Bool("light", false, "draw recall and Claude Code in their light themes")
 	flag.Parse()
 	if *claudeVersion == "" {
 		*claudeVersion = installedClaudeVersion()
@@ -46,13 +48,13 @@ func main() {
 	if !ok {
 		log.Fatalf("unknown -lang %q: en or ja", *langName)
 	}
-	if err := build(*out, *env, lang, *claudeVersion, *apiAddr, time.Now()); err != nil {
+	if err := build(*out, *env, lang, *light, *claudeVersion, *apiAddr, time.Now()); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Printf("demo built in %s: source %s\n", *out, *env)
 }
 
-func build(root, envPath string, lang language, claudeVersion, apiAddr string, now time.Time) error {
+func build(root, envPath string, lang language, light bool, claudeVersion, apiAddr string, now time.Time) error {
 	if err := os.RemoveAll(root); err != nil {
 		return err
 	}
@@ -92,12 +94,17 @@ func build(root, envPath string, lang language, claudeVersion, apiAddr string, n
 	if err != nil {
 		return err
 	}
+	// Claude Code is dark unless its settings say otherwise.
+	recallTheme, claudeTheme := theme.Dark, ""
+	if light {
+		recallTheme, claudeTheme = theme.Light, "light"
+	}
 	files := map[string]string{
-		"config/claude-recall/config.toml": fmt.Sprintf("[core]\ndb = %q\n\n[tui]\ntheme = \"catppuccin-mocha\"\nscope = \"all\"\n", dbPath),
+		"config/claude-recall/config.toml": fmt.Sprintf("[core]\ndb = %q\n\n[tui]\ntheme = %q\nscope = \"all\"\n", dbPath, recallTheme),
 		"claude/.claude.json":              claudeJSON,
 		// The demo answers its one question without asking: recall's tools
 		// run with no permission prompt.
-		"claude/settings.json": claudeSettings(lang.setting),
+		"claude/settings.json": claudeSettings(lang.setting, claudeTheme),
 		envPath: fmt.Sprintf(`# Sourced by the demo tapes: a shell that sees only the demo.
 # Started from inside Claude Code, the shell would hand its session to the
 # claude it runs; it starts a session of its own.
@@ -138,12 +145,15 @@ export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 const demoAPIKey = "sk-ant-api03-claude-recall-demo-not-a-real-key-0000"
 
 // claudeSettings is the demo's Claude Code settings: recall's tools allowed,
-// and the language setting when there is one.
-func claudeSettings(language string) string {
+// and the language and theme settings when there are any.
+func claudeSettings(language, theme string) string {
 	settings := map[string]any{"permissions": map[string]any{"allow": []string{
 		"mcp__plugin_claude-recall_claude-recall__recall_search", "mcp__plugin_claude-recall_claude-recall__recall_export"}}}
 	if language != "" {
 		settings["language"] = language
+	}
+	if theme != "" {
+		settings["theme"] = theme
 	}
 	b, _ := json.MarshalIndent(settings, "", "  ")
 	return string(b) + "\n"

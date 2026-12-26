@@ -88,11 +88,12 @@ fi
 # The demo GIFs are recorded with VHS from a demo archive (see demo/README.md).
 
 [tasks."demo:tui"]
-description = "Record demo/tui.gif, the TUI"
+description = "Record demo/tui.gif and demo/tui-light.gif, the TUI in dark and in light"
 run = [
   "go build -o demo/.out/bin/recall ./cmd/recall",
   "go run ./demo/gen",
   "vhs demo/tui.tape",
+  "scripts/demo-light.sh demo/tui.tape",
 ]
 
 [tasks."demo:tui-ja"]
@@ -105,7 +106,7 @@ run = [
 ]
 
 [tasks."demo:claude"]
-description = "Record demo/claude-*.gif, the plugin in the real Claude Code"
+description = "Record demo/claude-*.gif, the plugin in the real Claude Code, in dark and in light"
 run = "scripts/demo-claude.sh en"
 
 [tasks."demo:claude-ja"]

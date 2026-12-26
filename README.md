@@ -4,7 +4,10 @@
 
 Recall any past Claude Code session: ask Claude to look into it, or find it yourself and go back to it.
 
-![The recall TUI: looking through sessions, narrowing to a folder and what was said, reading a conversation, and asking Claude](demo/tui.gif)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="demo/tui-light.gif">
+  <img alt="The recall TUI: looking through sessions, narrowing to a folder and what was said, reading a conversation, and asking Claude" src="demo/tui.gif">
+</picture>
 
 claude-recall archives every Claude Code session into SQLite, including the ones whose JSONL Claude Code has since deleted, and gives you three ways back into them from one binary called `recall`:
 
@@ -92,15 +95,24 @@ The [plugin](#claude-code-plugin) carries a [Claude Code mod](https://code.claud
 
 When a session starts, the latest sessions of the same repository, its worktrees included, show above the prompt until you send the first prompt or command.
 
-![Starting Claude Code in a repository: the band above the prompt lists the sessions that last ran there](demo/claude-band.gif)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="demo/claude-band-light.gif">
+  <img alt="Starting Claude Code in a repository: the band above the prompt lists the sessions that last ran there" src="demo/claude-band.gif">
+</picture>
 
 When Claude calls `recall_search`, the result shows as a tree of repositories, sessions (title, message count, date) and the messages that matched, instead of JSON. Claude still reads the JSON.
 
-![Asking Claude to look something up with recall: the recall_search result drawn as a tree, then Claude's answer](demo/claude-search.gif)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="demo/claude-search-light.gif">
+  <img alt="Asking Claude to look something up with recall: the recall_search result drawn as a tree, then Claude's answer" src="demo/claude-search.gif">
+</picture>
 
 `/recall <query>` searches this repository's sessions on the spot, without a model turn, and shows them as a table; `--all` searches every session. Claude reads the same list, so "read number 2" works next.
 
-![/recall searching this repository, then every repository with --all](demo/claude-command.gif)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="demo/claude-command-light.gif">
+  <img alt="/recall searching this repository, then every repository with --all" src="demo/claude-command.gif">
+</picture>
 
 Pressing a session's ID in any of them, or `/recall <n>`, runs the `recap` prompt on it: Claude reads where that session ended, sums up what was done, decided and left, and asks how to go on.
 
