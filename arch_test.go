@@ -50,7 +50,7 @@ var layers = []layer{
 	{"history", 3, []string{"internal/db", "internal/repos", "internal/title"}, nil, "The read-only Go API other modules import, under v1 semver"},
 	{"internal/watcher", 3, []string{"internal/db", "internal/flock", "internal/importer", "internal/logging", "internal/parser"}, nil, "Watching the transcript trees and importing what changes, one watcher at a time"},
 	{"internal/fixture", 3, []string{"internal/db", "internal/importer"}, nil, "Transcripts made up for the tests"},
-	{"demo/gen", 3, []string{"internal/db", "internal/importer"}, nil, "Makes the demo's archive; never built into recall"},
+	{"demo/gen", 3, []string{"internal/db", "internal/importer", "internal/theme"}, nil, "Makes the demo's archive; never built into recall"},
 	{"internal/mcp", 4, []string{"internal/api", "internal/db", "internal/jscompat", "internal/logging", "internal/repos", "internal/version", "internal/worktree"}, []string{"github.com/modelcontextprotocol/go-sdk"}, "The MCP server: the recall tools and the recap prompt over stdio"},
 	{"internal/tui", 4, []string{"internal/askhistory", "internal/config", "internal/db", "internal/filter", "internal/logging", "internal/parser", "internal/resume", "internal/theme", "internal/tidy", "internal/title", "internal/update", "internal/version", "internal/worktree"},
 		[]string{"charm.land/bubbles/v2", "charm.land/bubbletea/v2", "charm.land/lipgloss/v2", "github.com/atotto/clipboard", "github.com/charmbracelet/ultraviolet", "github.com/charmbracelet/x/ansi"}, "The terminal UI"},

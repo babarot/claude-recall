@@ -9,6 +9,8 @@ The README's GIFs are recorded with [VHS](https://github.com/charmbracelet/vhs) 
 
 Each task builds `recall`, runs `demo/gen` and then VHS on its tape. Re-record a GIF after a change to what it shows, and commit the new one.
 
+Each GIF has a light twin, such as `tui-light.gif`, which the README shows to readers whose GitHub is light. The same task records it from the same tape with `scripts/demo-light.sh`: it builds a demo of its own with `gen -light`, which sets recall and Claude Code to their light themes, and runs the tape with the terminal's theme and the output changed. Commit the two together.
+
 - `gen/` writes a demo home directory with a few git repositories and worktrees, Claude Code transcripts of the sessions in `gen/scenario.go`, and an archive imported from them. It lives under the temporary directory, outside any git repository, and `demo/.out/env.sh` points a shell at it.
 - `bin/claude` stands in for Claude Code in the TUI demo: `a` in the TUI runs it, and it replays the answer `gen` wrote.
 - `fakeapi/` stands in for the Anthropic API in the Claude Code demo: it answers the one question `claude-search.tape` asks by calling `recall_search`, then sums up the result, the same every time.
@@ -16,7 +18,7 @@ Each task builds `recall`, runs `demo/gen` and then VHS on its tape. Re-record a
 
 ## Claude Code
 
-`mise run demo:claude` runs the real Claude Code (`CLAUDE`, by default the `claude` on PATH; one that loads mods, such as 2.1.291) with the plugin from this checkout (`--plugin-dir plugin`), on a fresh demo for each tape.
+`mise run demo:claude` runs the real Claude Code (`CLAUDE`, by default the first `claude` on PATH that is not a mise shim, which would not run in the demo's home; one that loads mods, such as 2.1.291) with the plugin from this checkout (`--plugin-dir plugin`), on a fresh demo for each tape.
 
 - `gen` writes the demo's Claude Code config: the first-run setup, the release notes of that version and its notices done, every demo repository trusted, an API key that is no one's approved, and recall's tools allowed, so it opens straight at the prompt and asks nothing.
 - `env.sh` points Claude Code at `fakeapi`, which the task runs on `DEMO_API` (127.0.0.1:47123) while it records. So the demo needs no login, costs nothing and reads the same on every run. It also drops the variables of a Claude Code session it may have been started from.
@@ -33,4 +35,4 @@ mise run demo:tui-ja
 mise run demo:claude-ja
 ```
 
-They write `demo/ja/tui.gif` and `demo/ja/claude-*.gif`, which are not committed. The sessions are in `gen/scenario_ja.go`, with the code, commands and paths as in English. For the Claude Code demo, `gen -lang ja` sets Claude Code's `language` to Japanese, which the plugin's drawings follow, and `fakeapi -lang ja` searches for and answers in Japanese; Claude Code's own words stay English. The `-ja` tapes record them in IBM Plex Mono and IBM Plex Sans JP, which have to be installed (`brew install --cask font-ibm-plex-mono font-ibm-plex-sans-jp`).
+They write `demo/ja/tui.gif` and `demo/ja/claude-*.gif`, which are dark only and not committed. The sessions are in `gen/scenario_ja.go`, with the code, commands and paths as in English. For the Claude Code demo, `gen -lang ja` sets Claude Code's `language` to Japanese, which the plugin's drawings follow, and `fakeapi -lang ja` searches for and answers in Japanese; Claude Code's own words stay English. The `-ja` tapes record them in IBM Plex Mono and IBM Plex Sans JP, which have to be installed (`brew install --cask font-ibm-plex-mono font-ibm-plex-sans-jp`).
