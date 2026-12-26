@@ -221,7 +221,8 @@ test('/recall searches this repository through recall and recaps a result', asyn
     plugin: 'claude-recall',
     surface: 'terminal',
     component: 'CommandOutput',
-    props: { command: 'recall', args: 'linkify', text: listed.text ?? '', isErrored: false },
+    // Claude Code 2.1.358 gives the row no args.
+    props: { command: 'recall', args: '', text: listed.text ?? '', isErrored: false },
     viewport: { columns: 120, rows: 40 },
   } as never)
   expect(await ui.find({ type: 'Text', text: /Fix the linkify/ })).toBeDefined()
